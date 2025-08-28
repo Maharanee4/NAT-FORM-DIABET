@@ -6,6 +6,19 @@
 <title>Kalkulator Usia Metabolik & Risiko Diabetes</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
+  html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden; /* cegah scroll ke samping */
+}
+
+.container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
   body {
     font-family: 'Segoe UI', sans-serif;
     background: linear-gradient(to right, #94d4f1, #53a6ff);
@@ -115,58 +128,76 @@
   ul { margin: 10px 0 0 20px; }
 
   /* --- Ukuran pie chart yang stabil --- */
-  .chart-wrap{
-    width: 260px;
-    height: 260px;
-    margin: 16px auto 0;
-    position: relative;
+  .chart-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;   /* jarak kecil antara chart dan teks */
+  width: 260px;
+  margin: 16px auto;
+}
+
+.chart-wrap canvas {
+  width: 100% !important;
+  max-width: 260px;
+  height: 600px !important;  /* <-- biarkan tinggi otomatis */
+  display: block;
+}
+
+
+  /* Responsif untuk HP */
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+    padding: 5px;
+    overflow-x: hidden; /* pastikan tidak geser samping */
   }
-  .chart-wrap canvas{
-    width: 100% !important;
-    height: 100% !important;
+  .container {
+    width: 100%;
+    max-width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    box-sizing: border-box;
+  }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; }
+  label, p { font-size: 14px; }
+  .input-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .input-group i {
+    margin-bottom: 5px;
+  }
+  select, input[type="number"], input[type="text"] {
+    width: 100%;      /* supaya tidak melebar */
+    max-width: 100%;  /* pastikan pas di layar */
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  button {
+    font-size: 15px;
+    padding: 12px;
+    width: 100%; /* opsional, biar tombol full width */
+  }
+  .chart-wrap {
+    width: 100%;
+    max-width: 250px;  /* grafik pas di layar */
+    height: auto;
+    margin: auto;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
     display: block;
   }
-
-  /* --- Responsif untuk HP --- */
-  @media (max-width: 600px) {
-    body {
-      font-size: 14px;
-      padding: 5px;
-    }
-    .container {
-      width: 100%;
-      padding: 15px;
-      margin-top: 15px;
-    }
-    h1 { font-size: 20px; }
-    h2 { font-size: 16px; }
-    label, p { font-size: 14px; }
-    .input-group {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .input-group i {
-      margin-bottom: 5px;
-    }
-    select, input[type="number"] {
-      width: 100%;
-      font-size: 14px;
-    }
-    button {
-      font-size: 15px;
-      padding: 12px;
-    }
-    .chart-wrap {
-      width: 200px;
-      height: 200px;
-    }
-  }
+}
 </style>
 </head>
 <body>
   <div class="container">
     <div style="text-align: center; margin-bottom: 20px">
-      <img src="LOGO NAT.png" alt="Logo" style="max-height: 80px" />
+      <img src="LOGO NAT.png" alt="Logo" style="max-height: 80px; display: block; margin: 0 auto;" />
       <h1 style="margin: 10px 0 0; color: #1e88e5">NAT</h1>
       <h2 style="margin: 10px 0 0; color: #1e88e5">New Anti Diabetes Technology</h2>
     </div>
@@ -252,7 +283,7 @@
 <div class="chart-wrap">
   <canvas id="riskChart"></canvas>
   <!-- Catatan persentase risiko -->
-  <p id="riskNote" style="text-align:center; font-weight:bold; margin:10px 0 30px;"></p>
+  <p id="riskNote" style="text-align:center; font-weight:bold; margin:8px 0 0;"></p>
 </div>
 
 
