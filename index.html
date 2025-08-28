@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Kalkulator Usia Metabolik & Risiko Diabetes</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #94d4f1, #53a6ff);
+    margin: 0;
+    padding: 0;
+    color: #003366;
+  }
+  .container {
+    width: 95%;
+    max-width: 900px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 18px;
+    box-shadow: 0px 6px 20px rgba(0, 64, 128, 0.2);
+    animation: fadeIn 1s ease-in-out;
+  }
+  h1 {
+    text-align: center;
+    color: #00509e;
+    margin-bottom: 20px;
+  }
+  h2 {
+    color: #0077b6;
+    margin: 20px 0 15px;
+  }
+  label, p {
+    margin: 6px 0;
+    display: block;
+    font-weight: 500;
+  }
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px;
+    border-radius: 10px;
+    background: #f0f8ff;
+  }
+  .input-group i {
+    color: #0077b6;
+    font-size: 18px;
+    min-width: 24px;
+    text-align: center;
+  }
+  select, input[type="number"] {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #99c2ff;
+    outline: none;
+    transition: 0.3s;
+    font-size: 15px;
+  }
+  select:focus, input[type="number"]:focus {
+    border-color: #0077b6;
+    box-shadow: 0px 0px 6px rgba(0, 119, 182, 0.5);
+  }
+  .question {
+    margin-bottom: 15px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    background: #f8fbff;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #d6eaff;
+  }
+  .question.show { opacity: 1; transform: translateY(0); }
+  .question label { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+  button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(90deg, #0077b6, #00b4d8);
+    border: none;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-top: 10px;
+  }
+  button:hover { background: linear-gradient(90deg, #005f8d, #0096c7); transform: scale(1.02); }
+  .result, .tips, .food {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .fade-in {
+    opacity: 0;
+    animation: fadeIn 1s ease-in forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .low { background: #d4edda; color: #155724; }
+  .medium { background: #fff3cd; color: #856404; }
+  .high { background: #f8d7da; color: #721c24; }
+  .tips { background: #eaf6ff; border-left: 6px solid #0077b6; }
+  .food { background: #f0faff; border-left: 6px solid #28a745; }
+  ul { margin: 10px 0 0 20px; }
+
+  /* --- Ukuran pie chart yang stabil --- */
+  .chart-wrap{
+    width: 260px;
+    height: 260px;
+    margin: 16px auto 0;
+    position: relative;
+  }
+  .chart-wrap canvas{
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+
+  /* --- Responsif untuk HP --- */
+  @media (max-width: 600px) {
+    body {
+      font-size: 14px;
+      padding: 5px;
+    }
+    .container {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+    }
+    h1 { font-size: 20px; }
+    h2 { font-size: 16px; }
+    label, p { font-size: 14px; }
+    .input-group {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .input-group i {
+      margin-bottom: 5px;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      font-size: 14px;
+    }
+    button {
+      font-size: 15px;
+      padding: 12px;
+    }
+    .chart-wrap {
+      width: 200px;
+      height: 200px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div style="text-align: center; margin-bottom: 20px">
+      <img src="LOGO NAT.png" alt="Logo" style="max-height: 80px" />
+      <h1 style="margin: 10px 0 0; color: #1e88e5">NAT</h1>
+      <h2 style="margin: 10px 0 0; color: #1e88e5">New Anti Diabetes Technology</h2>
+    </div>
+
+    <h1><i class="fas fa-heartbeat"></i> Kalkulator Usia Metabolik & Risiko Diabetes</h1>
+
+    <!-- Bagian Usia Metabolik -->
+    <h2>1. Hitung Usia Tubuh Metabolik</h2>
+    <div class="form-group">
+      <label for="age" class="fade-in">Usia sebenarnya (tahun):</label>
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="number" id="age" min="1" placeholder="Masukkan usia Anda (tahun)" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="exercise" class="fade-in">Berapa kali olahraga per minggu?</label>
+      <div class="input-group">
+        <i class="fas fa-dumbbell"></i>
+        <select id="exercise">
+          <option value="0">Jarang / tidak pernah olahraga</option>
+          <option value="-2">1-2 kali/minggu</option>
+          <option value="-4">3-4 kali/minggu</option>
+          <option value="-6">5 kali atau lebih</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="sleep" class="fade-in">Berapa jam tidur rata-rata per malam?</label>
+      <div class="input-group">
+        <i class="fas fa-bed"></i>
+        <select id="sleep">
+          <option value="3">Kurang dari 5 jam</option>
+          <option value="0">5-6 jam</option>
+          <option value="-2">7-8 jam</option>
+          <option value="1">Lebih dari 8 jam</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="sugar" class="fade-in">Seberapa sering makan makanan manis?</label>
+      <div class="input-group">
+        <i class="fas fa-ice-cream"></i>
+        <select id="sugar">
+          <option value="4">Setiap hari</option>
+          <option value="2">3-5 kali/minggu</option>
+          <option value="0">1-2 kali/minggu</option>
+          <option value="-2">Jarang</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="stress" class="fade-in">Tingkat stres Anda?</label>
+      <div class="input-group">
+        <i class="fas fa-brain"></i>
+        <select id="stress">
+          <option value="4">Stres tinggi</option>
+          <option value="2">Stres sedang</option>
+          <option value="0">Stres rendah</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Bagian Diabetes -->
+    <h2>2. Prediksi Risiko Diabetes</h2>
+    <form id="diabetesForm" onsubmit="return false;">
+      <div id="questions"></div>
+    </form>
+
+    <button id="btnHitung" type="button"><i class="fas fa-calculator"></i> Lihat Hasil</button>
+
+    <!-- Hasil -->
+    <div id="resultMetabolik" class="result" style="display: none;"></div>
+    <div id="resultDiabetes" class="result" style="display: none;"></div>
+    <div id="tipsBox" class="tips" style="display:none;"></div>
+    <div id="foodBox" class="food" style="display:none;"></div>
+
+    <!-- Grafik Pie -->
+<div class="chart-wrap">
+  <canvas id="riskChart"></canvas>
+  <!-- Catatan persentase risiko -->
+  <p id="riskNote" style="text-align:center; font-weight:bold; margin:10px 0 30px;"></p>
+</div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  const pertanyaan = [
+  "Apakah ada orang tua atau saudara kandung Anda yang menderita diabetes?",
+  "Apakah Anda pernah diberi tahu dokter bahwa kadar gula darah Anda pernah di atas normal?",
+  "Apakah Anda pernah didiagnosis hipertensi (tekanan darah tinggi)?",
+  "Apakah tenaga kesehatan pernah menyampaikan kolesterol / trigliserida Anda tinggi?",
+  "Apakah Anda rutin minum obat antihipertensi atau steroid (mis. prednison)?",
+  "Apakah Anda jarang berolahraga (kurang dari 150 menit/minggu)?",
+  "Apakah Anda duduk/kurang bergerak >7 jam per hari?",
+  "Apakah Anda jarang konsumsi sayur/buah setiap hari?",
+  "Apakah Anda sering konsumsi makanan/minuman manis/tepung olahan hampir setiap hari?",
+  "Apakah berat badan Anda naik >3–5 kg dalam 6–12 bulan terakhir?",
+  "Apakah Anda sering mendengkur keras / tidur <6 jam per malam?",
+  "Dalam 3 bulan terakhir, apakah Anda sering: sangat haus, sering BAK malam, lelah, atau penglihatan kabur?"
+];
+
+
+  // Bobot sesuai tingkat pengaruh
+  const bobot = [3,3,3,2,3,3,2,1,1,2,3,3]; // total maks = 29
+
+  let chartInstance = null;
+  const qContainer = document.getElementById("questions");
+  pertanyaan.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.classList.add("question");
+    setTimeout(() => div.classList.add("show"), i * 120);
+    div.innerHTML = `
+      <p><strong>${i + 1}.</strong> ${q}</p>
+      <label><input type="radio" name="q${i + 1}" value="yes" required /> Ya</label>
+      <label><input type="radio" name="q${i + 1}" value="no" /> Tidak</label>
+    `;
+    qContainer.appendChild(div);
+  });
+
+  function calculateResults() {
+    const realAge = parseInt(document.getElementById("age").value, 10);
+    const exercise = parseInt(document.getElementById("exercise").value, 10);
+    const sleep = parseInt(document.getElementById("sleep").value, 10);
+    const sugar = parseInt(document.getElementById("sugar").value, 10);
+    const stress = parseInt(document.getElementById("stress").value, 10);
+
+    if (Number.isNaN(realAge) || realAge <= 0) {
+      alert("Masukkan usia Anda dengan benar!");
+      document.getElementById("age").focus();
+      return;
+    }
+
+    // --- Hitung usia metabolik ---
+    const metabolicAge = realAge + exercise + sleep + sugar + stress;
+    let categoryMetabolik = "";
+    if (metabolicAge <= realAge - 5) {
+      categoryMetabolik = "Sangat sehat! Tubuh Anda lebih muda dari usia sebenarnya.";
+    } else if (metabolicAge <= realAge) {
+      categoryMetabolik = "Cukup sehat. Pertahankan gaya hidup ini!";
+    } else if (metabolicAge <= realAge + 5) {
+      categoryMetabolik = "Perlu perbaikan. Mulailah perhatikan pola makan & olahraga.";
+    } else {
+      categoryMetabolik = "Risiko tinggi! Segera ubah gaya hidup menjadi lebih sehat.";
+    }
+
+    const resultBox1 = document.getElementById("resultMetabolik");
+    resultBox1.style.display = "block";
+    resultBox1.innerHTML = `Usia Tubuh Metabolik Anda: <b>${metabolicAge} tahun</b><br>${categoryMetabolik}`;
+
+    // --- Hitung skor diabetes berbobot ---
+    let score = 0;
+    for (let i = 1; i <= pertanyaan.length; i++) {
+      const answer = document.querySelector(`input[name="q${i}"]:checked`);
+      if (!answer) {
+        alert("Harap jawab semua pertanyaan diabetes!");
+        return;
+      }
+      if (answer.value === "yes") score += bobot[i-1];
+    }
+
+    const skorMaks = bobot.reduce((a,b)=>a+b,0); // 29
+    const riskPercent = (score / skorMaks) * 100;
+
+    let resultText = "";
+    let resultClass = "";
+    let prediksiTahun = "";
+
+    if (riskPercent < 20) {
+      resultText = "Risiko Rendah: Anda memiliki kebiasaan yang cukup sehat.";
+      resultClass = "low";
+      prediksiTahun = "Kemungkinan diabetes dapat muncul lebih dari 15 tahun lagi.";
+    } else if (riskPercent < 50) {
+      resultText = "Risiko Sedang: Beberapa faktor risiko terdeteksi, perbaiki pola hidup.";
+      resultClass = "medium";
+      prediksiTahun = "Kemungkinan diabetes dapat muncul dalam 5–15 tahun.";
+    } else {
+      resultText = "Risiko Tinggi: Segera lakukan pemeriksaan ke tenaga medis.";
+      resultClass = "high";
+      prediksiTahun = "Kemungkinan diabetes dapat muncul dalam waktu <5 tahun.";
+    }
+
+    const resultBox2 = document.getElementById("resultDiabetes");
+    resultBox2.style.display = "block";
+    resultBox2.className = `result ${resultClass}`;
+    resultBox2.innerHTML = `
+      ${resultText}<br>
+      <b>Persentase risiko: ${riskPercent.toFixed(1)}%</b><br>
+      ${prediksiTahun}
+    `;
+
+    // --- Tips ---
+    document.getElementById("tipsBox").style.display = "block";
+    document.getElementById("tipsBox").innerHTML = `
+      <h3><i class='fas fa-lightbulb'></i> Tips Hidup Sehat</h3>
+      <ul>
+        <li>Olahraga minimal 150 menit/minggu (jalan cepat, bersepeda, berenang).</li>
+        <li>Pertahankan tidur cukup 7-8 jam per malam.</li>
+        <li>Kurangi konsumsi gula dan makanan olahan.</li>
+        <li>Kelola stres dengan meditasi, yoga, atau hobi positif.</li>
+      </ul>
+    `;
+
+    // --- Makanan ---
+    document.getElementById("foodBox").style.display = "block";
+    document.getElementById("foodBox").innerHTML = `
+      <h3><i class='fas fa-apple-whole'></i> Makanan yang Dianjurkan</h3>
+      <ul>
+        <li>Sayuran hijau (bayam, brokoli, kangkung).</li>
+        <li>Buah rendah gula (apel, jeruk, beri).</li>
+        <li>Sumber protein sehat (ikan, ayam tanpa kulit, kacang-kacangan).</li>
+        <li>Karbohidrat kompleks (nasi merah, oatmeal, ubi, kentang rebus).</li>
+        <li>Air putih minimal 8 gelas per hari.</li>
+      </ul>
+    `;
+
+    // --- Grafik pie ---
+const ctx = document.getElementById("riskChart").getContext("2d");
+if (chartInstance) chartInstance.destroy();
+chartInstance = new Chart(ctx, {
+  type: "pie",
+  data: {
+    labels: ["Risiko Diabetes", "Tidak Berisiko"], 
+    datasets: [
+      { data: [riskPercent, 100 - riskPercent], backgroundColor: ["#d62828", "#90e0ef"] }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: "bottom" } }
+  }
+});
+
+// --- Update catatan persentase di bawah pie ---
+document.getElementById("riskNote").innerText =
+  "Risiko Diabetes: " + riskPercent.toFixed(1) + "% | Tidak Berisiko: " + (100 - riskPercent).toFixed(1) + "%";
+
+
+    resultBox1.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.getElementById("btnHitung").addEventListener("click", calculateResults);
+</script>
+  <p style="text-align:center; margin-top:20px;">
+    <footer style="text-align:center; margin-top:80px; font-size:14px; color:#003366;">
+  Dibuat Oleh: NAT Team | Kelompok Karya Ilmiah Remaja | SMA Negeri 1 Blahbatuh
+    </footer>
+
+    
+    
+</body>
+</html>
